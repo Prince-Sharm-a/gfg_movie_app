@@ -1,12 +1,21 @@
 import logo from './logo.svg';
 import './App.css';
-import PrimarySearchAppBar from './components/Navbar';
+import { Route, BrowserRouter, Routes } from 'react-router';
+import { Home } from './pages/Home';
+import { Provider } from 'react-redux';
+import { store } from './store/store';
 
 function App() {
   return (
-    <div className="App">
-      <PrimarySearchAppBar></PrimarySearchAppBar>
-    </div>
+    <>
+      <Provider store={store}>
+      <BrowserRouter>
+        <Routes>
+            <Route path='/' element={<Home/>} />
+        </Routes>
+      </BrowserRouter>
+      </Provider>
+    </>
   );
 }
 

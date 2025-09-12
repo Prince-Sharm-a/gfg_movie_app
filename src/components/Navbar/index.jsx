@@ -15,7 +15,9 @@ import AccountCircle from '@mui/icons-material/AccountCircle';
 import MailIcon from '@mui/icons-material/Mail';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import MoreIcon from '@mui/icons-material/MoreVert';
-import SelectorComponent from '../SelectorComponent'; 
+import SelectorComponent from '../SelectorComponent';
+import { useDispatch, useSelector } from 'react-redux';
+import { setSearch } from '../../slice/moviesSlice';
 
 const Search = styled('div')(({ theme }) => ({
   position: 'relative',
@@ -57,9 +59,10 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
   },
 }));
 
-export default function PrimarySearchAppBar() {
+export default function NavBar() {
+  const dispatch = useDispatch()
   const [anchorEl, setAnchorEl] = React.useState(null);
-  const [mobileMoreAnchorEl, setMobileMoreAnchorEl] = React.useState("prince");
+  const [mobileMoreAnchorEl, setMobileMoreAnchorEl] = React.useState(null);
 
   const isMenuOpen = Boolean(anchorEl);
   const isMobileMenuOpen = Boolean(mobileMoreAnchorEl);
@@ -154,6 +157,11 @@ export default function PrimarySearchAppBar() {
       </MenuItem>
     </Menu>
   );
+  
+  const {movies,searchValue}=useSelector(state=>state.movie)
+  const onSearchChange=(e)=>{
+    dispatch(setSearch(e.target.value.toLowerCase()))
+  }
 
   return (
     <Box sx={{ flexGrow: 1 }}>
@@ -176,15 +184,34 @@ export default function PrimarySearchAppBar() {
           >
             Movie Website
           </Typography>
-          <Search>
+          <Search onChange={onSearchChange}>
             <SearchIconWrapper>
               <SearchIcon />
             </SearchIconWrapper>
             <StyledInputBase
               placeholder="Search…"
-              inputProps={{ 'aria-label': 'search' }}
-            />
+              inputProps={{ 'aria-label': 'search', 'list':'searchMovieList' }} 
+            />.
+            <div style={{border:'1px solid #1976d2',borderStyle:'outset',borderRadius:'10px',top:'100%',left:'0',right:'0',overflow:'auto',position:'absolute',overflow:'auto',backgroundColor:'#1976d2',maxHeight:'200px'}}>
+              {
+                searchValue?.length > 0 && movies.filter(t=>t.title.toLowerCase().includes(searchValue)).map(t=>(<div key={t.id} >{t.title}</div>))
+              }
+            </div> 
           </Search>
+          {/* <div style={{position:'relative',width:'300px'}}>
+            <input type='text' onChange={onSearchChange} style={{width:'100%',padding:'8px'}}/>
+            <div style={{top:'100%',left:'0',right:'0',overflow:'auto',position:'absolute',overflow:'auto',backgroundColor:'#1976d2',maxHeight:'200px'}}>
+              {
+                searchValue?.length > 0 && movies.filter(t=>t.title.toLowerCase().includes(searchValue)).map(t=>(<div key={t.id}>{t.title}</div>))
+              }
+            </div>
+          </div> */}
+            {/* <input type='text' list='searchMovieList' onChange={onSearchChange}/> */}
+            {/* <datalist id={"searchMovieList"}>
+              {
+                searchValue?.length > 0 && movies.filter(t=>t.title.toLowerCase().includes(searchValue.toLowerCase())).map(t=>(<option key={t.id}>{t.title}</option>))
+              }
+            </datalist> */}
           <Box sx={{ flexGrow: 1 }} />
           <SelectorComponent/>
           <SelectorComponent/>
